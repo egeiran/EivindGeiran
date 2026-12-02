@@ -1,0 +1,284 @@
+/* Prosjektkuben: navnene scroller, kuben står ved siden av (på mobil: øverst). */
+
+.section {
+  position: relative;
+  padding: 0 var(--gutter) 96px;
+  scroll-margin-top: 70px;
+}
+
+.grid {
+  --cs: min(124px, 8.6vw, 14vh);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 48px;
+}
+
+.list {
+  margin: 0;
+  padding: 46vh 0 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 46vh;
+  opacity: 0.28;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(32px, 4.8vw, 78px);
+  line-height: 0.95;
+}
+
+.name button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: inherit;
+  font-size: inherit;
+  color: var(--paper);
+  transition: color 260ms ease;
+}
+
+.item[data-on] .name button {
+  color: var(--tint);
+}
+
+.name button:focus-visible,
+.open:focus-visible,
+.allBtn:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+}
+
+.line {
+  margin: 14px 0 0;
+  max-width: 38ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: rgba(244, 241, 232, 0.66);
+  text-wrap: pretty;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 18px;
+}
+
+.open {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 232, 0.2);
+  transition:
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.open:hover {
+  border-color: var(--tint);
+  color: var(--tint);
+}
+
+.status {
+  font-family: var(--font-mono), monospace;
+  font-size: 11.5px;
+  color: rgba(244, 241, 232, 0.5);
+}
+
+/* Lufta under holder kuben på plass til siste navn har nådd leselinja. */
+.all {
+  padding: 4vh 0 20vh;
+}
+
+.allBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 22px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  border-radius: 999px;
+}
+
+.allBtn:hover {
+  background: var(--lime-hover);
+  color: var(--ink);
+}
+
+.stageCol {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  align-self: start;
+}
+
+.stage {
+  position: relative;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  perspective: 1500px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.glow {
+  position: absolute;
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tint, var(--lime)), transparent);
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.cube {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.cubie {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cs);
+  height: var(--cs);
+  margin: calc(var(--cs) / -2) 0 0 calc(var(--cs) / -2);
+  transform-style: preserve-3d;
+}
+
+/* Hver flate er en tett, svart plate med klistremerket oppå. Uten plata så man
+   gjennom sprekkene og rett på baksiden av fargene på motsatt side. */
+.face {
+  position: absolute;
+  inset: 0;
+  background: #08090b;
+  backface-visibility: hidden;
+}
+
+/* Bildet er litt større enn de tre rutene, så kantene ikke havner i sprekkene. */
+.sticker {
+  position: absolute;
+  inset: 3%;
+  border-radius: 7%;
+  overflow: hidden;
+  background-size: 310% 310%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.offer {
+  background: var(--paper);
+}
+
+.offer img {
+  object-fit: cover;
+}
+
+.price {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 4% 8% 5%;
+  border-radius: 0 12% 0 0;
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: calc(var(--cs) * 0.22);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.price sup {
+  margin-left: 0.08em;
+  font-size: 0.45em;
+  vertical-align: 0.7em;
+  line-height: 0;
+}
+
+/* Mobil: kuben står øverst, og teksten scroller inn under den. */
+@media (max-width: 820px) {
+  .grid {
+    --cs: min(17vw, 8.6vh);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .stageCol {
+    order: -1;
+    align-self: stretch;
+    top: 64px;
+    height: 40svh;
+    z-index: 2;
+    margin: 0 calc(-1 * var(--gutter));
+    background: var(--ink);
+  }
+
+  /* Dekker stripa bak toppmenyen. */
+  .stageCol::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 64px;
+    background: var(--ink);
+  }
+
+  /* Teksten løses opp inn under kuben i stedet for å kuttes i en kant. */
+  .stageCol::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 48px;
+    background: linear-gradient(var(--ink), rgba(12, 14, 17, 0));
+    pointer-events: none;
+  }
+
+  .list {
+    padding-top: 10svh;
+  }
+
+  .all {
+    padding: 2svh 0 10svh;
+  }
+
+  .item {
+    min-height: 38svh;
+  }
+
+  .name {
+    font-size: clamp(28px, 9vw, 46px);
+  }
+
+  .line {
+    font-size: 15px;
+  }
+}

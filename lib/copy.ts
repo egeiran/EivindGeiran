@@ -6,23 +6,6 @@ export const TYPE_COLOR = {
   Utdanning: "#2a7fff",
 } as const;
 
-export interface ProjectCopy {
-  name: string;
-  tag: string;
-  url: string;
-  webUrl: string;
-  link: string;
-  openLabel: string;
-  description: string;
-  stack: string[];
-  /** YouTube-ID. Er den satt, spilles filmen som stum forhåndsvisning i kortet. */
-  videoId?: string;
-  /** Ankertekst på lenken til filmen på YouTube. */
-  videoLabel?: string;
-  /** Egen skjerm i kortet i stedet for selve nettsiden. */
-  screen?: "offers";
-}
-
 export interface CtaCopy {
   label: string;
   title: string;
@@ -42,10 +25,10 @@ export interface Copy {
   heroCta: string;
   nowTitle: string;
   workTitle: string;
-  featured: string;
-  openLive: string;
-  placeholder: string;
-  kfDesc: string;
+  allProjects: string;
+  cubeLabel: string;
+  projectsTitle: string;
+  projectsBack: string;
   expTitle: string;
   timelineHint: string;
   viewGantt: string;
@@ -71,17 +54,9 @@ export interface Copy {
   now: { tag: string; title: string; detail: string; since: string }[];
   nowNet: string[];
   roles: string[];
-  projects: ProjectCopy[];
-  kfStack: string[];
   filters: Record<string, string>;
   nowWord: string;
 }
-
-/**
- * Filmen om det nevrale nettet. Samme ID i begge språk, så kortet og lenken til
- * YouTube aldri kan komme i utakt.
- */
-const MNIST_VIDEO_ID = "3KQHb3Rx8PM";
 
 export const COPY: Record<Lang, Copy> = {
   no: {
@@ -97,11 +72,10 @@ export const COPY: Record<Lang, Copy> = {
     heroCta: "Se hva jeg har bygd",
     nowTitle: "Nå.",
     workTitle: "Prosjekter.",
-    featured: "Størst",
-    openLive: "Åpne appen",
-    placeholder: "Skjermbilde kommer",
-    kfDesc:
-      "Webapp for å lære fag ved NTNU raskere. Flervalgsoppgaver, AI-genererte forklaringer og en chat som svarer på oppfølgingsspørsmål. Den største tingen jeg har bygd.",
+    allProjects: "Alle prosjekter",
+    cubeLabel: "Rubiks kube der hver side er et prosjekt",
+    projectsTitle: "Prosjekter.",
+    projectsBack: "Til forsiden",
     expTitle: "Erfaring.",
     timelineHint: "Rull for å følge tidslinjen",
     viewGantt: "tidslinje",
@@ -142,12 +116,6 @@ export const COPY: Record<Lang, Copy> = {
         detail: "20 % utvikler i Computas. Prosjektbasert tech-konsulent i Junior Consulting.",
         since: "siden aug 2025",
       },
-      {
-        tag: "EGNE PROSJEKTER",
-        title: "Kort Forklart, NHL-modellen, AI-assistent",
-        detail: "Kort Forklart er i drift. NHL-modellen og AI-assistenten er under arbeid.",
-        since: "løpende",
-      },
     ],
     nowNet: ["INPUT", "SKJULT", "SKJULT", "UT"],
     roles: [
@@ -156,45 +124,6 @@ export const COPY: Record<Lang, Copy> = {
       "Mentor, ENT3R Trondheim",
       "Bygger av Kort Forklart",
     ],
-    projects: [
-      {
-        name: "NHL ML Prediction Model",
-        tag: "ML",
-        url: "https://github.com/egeiran/NHL-ML-Prediction-Model",
-        webUrl: "https://nhl-ml.eivindgeiran.no/",
-        link: "GitHub",
-        openLabel: "Åpne prosjektet",
-        description:
-          "Predikerer sannsynligheten for hvert utfall i NHL-kamper, sjekker Norsk Tipping sitt Oddsen-API og foreslår value bets. Et fiktivt fond simulerer avkastningen over tid.",
-        stack: ["Python", "scikit-learn", "Pandas", "API"],
-      },
-      {
-        name: "Tilbudsscraper",
-        tag: "WIP",
-        url: "https://github.com/egeiran",
-        webUrl: "https://tilbud.eivindgeiran.no/",
-        screen: "offers",
-        link: "GitHub",
-        openLabel: "Åpne prosjektet",
-        description:
-          "Web scraper som samler dagligvaretilbud på tvers av kjedene, så handlelisten kan planlegges etter hva som faktisk er billig denne uka.",
-        stack: ["Python", "Scraping", "Data"],
-      },
-      {
-        name: "MNIST fra bunnen",
-        tag: "NEVRALT NETT",
-        url: "https://github.com/egeiran/mnist-neural-network",
-        webUrl: "https://mnist.eivindgeiran.no/",
-        link: "GitHub",
-        openLabel: "Åpne demoen",
-        videoId: MNIST_VIDEO_ID,
-        videoLabel: "Se filmen",
-        description:
-          "Et nevralt nett som kjenner igjen håndskrevne siffer, skrevet i ren NumPy uten ML-bibliotek — 97,47 % av testsettet riktig. Tegn et siffer på nettsiden, så kjører de trente vektene i nettleseren. Filmen over forklarer hvordan, animert i Manim.",
-        stack: ["Python", "NumPy", "Manim", "TypeScript"],
-      },
-    ],
-    kfStack: ["Next.js", "React", "TypeScript", "Supabase", "OpenAI API", "Vercel"],
     filters: { Alle: "Alle", Betalt: "Betalt", Frivillig: "Frivillig", Utdanning: "Utdanning" },
     nowWord: "Nå",
   },
@@ -211,11 +140,10 @@ export const COPY: Record<Lang, Copy> = {
     heroCta: "See what I've built",
     nowTitle: "Now.",
     workTitle: "Work.",
-    featured: "Biggest",
-    openLive: "Open the app",
-    placeholder: "Screenshot pending",
-    kfDesc:
-      "A web app for learning NTNU courses faster. Multiple-choice drills, AI-generated explanations and a chat that answers follow-ups. The biggest thing I've built.",
+    allProjects: "All projects",
+    cubeLabel: "Rubik's cube where every side is a project",
+    projectsTitle: "Projects.",
+    projectsBack: "To the front page",
     expTitle: "Experience.",
     timelineHint: "Scroll to follow the timeline",
     viewGantt: "timeline",
@@ -256,12 +184,6 @@ export const COPY: Record<Lang, Copy> = {
         detail: "20% developer at Computas. Project-based tech consultant at Junior Consulting.",
         since: "since Aug 2025",
       },
-      {
-        tag: "OWN PROJECTS",
-        title: "Kort Forklart, NHL model, AI assistant",
-        detail: "Kort Forklart is live. The NHL model and AI assistant are in progress.",
-        since: "ongoing",
-      },
     ],
     nowNet: ["INPUT", "HIDDEN", "HIDDEN", "OUT"],
     roles: [
@@ -270,45 +192,6 @@ export const COPY: Record<Lang, Copy> = {
       "Mentor, ENT3R Trondheim",
       "Building Kort Forklart",
     ],
-    projects: [
-      {
-        name: "NHL ML Prediction Model",
-        tag: "ML",
-        url: "https://github.com/egeiran/NHL-ML-Prediction-Model",
-        webUrl: "https://nhl-ml.eivindgeiran.no/",
-        link: "GitHub",
-        openLabel: "Open project",
-        description:
-          "Predicts the probability of each NHL match outcome, checks Norsk Tipping's Oddsen API and surfaces value bets. A fictional fund simulates returns over time.",
-        stack: ["Python", "scikit-learn", "Pandas", "API"],
-      },
-      {
-        name: "Grocery offer scraper",
-        tag: "WIP",
-        url: "https://github.com/egeiran",
-        webUrl: "https://tilbud.eivindgeiran.no/",
-        screen: "offers",
-        link: "GitHub",
-        openLabel: "Open project",
-        description:
-          "A scraper that collects grocery offers across the Norwegian chains, so a shopping list can be planned around what's actually cheap this week.",
-        stack: ["Python", "Scraping", "Data"],
-      },
-      {
-        name: "MNIST from scratch",
-        tag: "NEURAL NET",
-        url: "https://github.com/egeiran/mnist-neural-network",
-        webUrl: "https://mnist.eivindgeiran.no/",
-        link: "GitHub",
-        openLabel: "Open the demo",
-        videoId: MNIST_VIDEO_ID,
-        videoLabel: "Watch the film",
-        description:
-          "A neural network that recognises handwritten digits, written in plain NumPy with no ML library — 97.47 % of the test set right. Draw a digit on the site and the trained weights run in your browser. The film above explains how, animated in Manim.",
-        stack: ["Python", "NumPy", "Manim", "TypeScript"],
-      },
-    ],
-    kfStack: ["Next.js", "React", "TypeScript", "Supabase", "OpenAI API", "Vercel"],
     filters: { Alle: "All", Betalt: "Paid", Frivillig: "Volunteer", Utdanning: "Education" },
     nowWord: "Now",
   },
@@ -345,5 +228,4 @@ export const LINKS = {
   github: "https://github.com/egeiran",
   linkedin: "https://www.linkedin.com/in/eivind-systad-geiran-640231238/",
   email: "eivind.geiran@gmail.com",
-  kortForklart: "https://kort-forklart.no/",
 } as const;

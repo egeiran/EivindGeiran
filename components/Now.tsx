@@ -2,14 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import type { Copy } from "@/lib/copy";
-import { prefersReducedMotion, useGlide, useInView, useScrollFrame } from "@/lib/fx";
+import { prefersReducedMotion, useGlide, useScrollFrame } from "@/lib/fx";
 import { fmtMonthYearFull } from "@/lib/time";
 import type { Lang } from "@/lib/types";
 import styles from "./Now.module.css";
-
-// Tweaks fra handoffen: musefølging 0–100 % og fri spinn på kuben.
-const CUBE_FOLLOW = 40;
-const CUBE_SPIN = true;
 
 /* Scrollstory: kapitlene er vanlig tekst som scroller forbi, og bare grafikken
    står fast ved siden av (på mobil: over). Siden stopper aldri opp; scenene
@@ -19,10 +15,11 @@ const CUBE_SPIN = true;
 // og er ferdig animert — resten av veien holder den ferdigtilstanden.
 // Kapittel 01 venter til grafikken har festet seg; før det er den fortsatt på
 // vei inn i bildet, og animasjonen ville vært ferdig før man så den.
-const SCENE_FROM = [0.42, -0.1, -0.1];
-const SCENE_TO = [0.88, 0.6, 0.6];
+const SCENE_FROM = [0.42, -0.1];
+const SCENE_TO = [0.88, 0.6];
 // Hvor stor del av et kapittel overtoningen mellom to scener tar.
 const SCENE_FADE = 0.2;
+const LAST = SCENE_FROM.length - 1;
 
 /* ---------- Kapittel 01: nevralt nett — statisk geometri ---------- */
 
@@ -87,119 +84,6 @@ const CODE_LINES = (
 
 const CREW = ["#d9ff63", "#4fc3c3", "#ff7a4d"];
 
-/* ---------- Kapittel 03: Rubiks kube ---------- */
-
-const CUBE_S = 52;
-// Klassiske Rubiks-farger; I er innsiden av kuben og har ikke noe klistremerke.
-const CUBE_FACE = {
-  F: "#009e60",
-  B: "#0051ba",
-  R: "#c41e3a",
-  L: "#ff5800",
-  U: "#ffffff",
-  D: "#ffd500",
-  I: "",
-};
-// Halve CUBE_S: bitene ligger helt inntil hverandre, så kuben er tett.
-const FACE_TF = [
-  "translateZ(26px)",
-  "rotateY(180deg) translateZ(26px)",
-  "rotateY(90deg) translateZ(26px)",
-  "rotateY(-90deg) translateZ(26px)",
-  "rotateX(90deg) translateZ(26px)",
-  "rotateX(-90deg) translateZ(26px)",
-];
-
-interface Cubie {
-  p: number[];
-  m: number[];
-}
-
-// Stickerne er bundet til cubien: farger settes én gang ved render og endres aldri.
-const CUBIE_FACES: string[][] = [];
-const CUBE_SOLVED: Cubie[] = [];
-{
-  for (let x = -1; x <= 1; x++) {
-    for (let y = -1; y <= 1; y++) {
-      for (let z = -1; z <= 1; z++) {
-        if (!x && !y && !z) continue;
-        CUBIE_FACES.push([
-          z === 1 ? CUBE_FACE.F : CUBE_FACE.I,
-          z === -1 ? CUBE_FACE.B : CUBE_FACE.I,
-          x === 1 ? CUBE_FACE.R : CUBE_FACE.I,
-          x === -1 ? CUBE_FACE.L : CUBE_FACE.I,
-          y === -1 ? CUBE_FACE.U : CUBE_FACE.I,
-          y === 1 ? CUBE_FACE.D : CUBE_FACE.I,
-        ]);
-        CUBE_SOLVED.push({ p: [x, y, z], m: [1, 0, 0, 0, 1, 0, 0, 0, 1] });
-      }
-    }
-  }
-}
-
-// Matrisekonvensjonene følger CSS-spesifikasjonen (X høyre, Y ned, Z ut),
-// så JS og CSS er enige uten korreksjoner.
-function mRot(ax: number, a: number): number[] {
-  const c = Math.round(Math.cos(a));
-  const s = Math.round(Math.sin(a));
-  if (ax === 0) return [1, 0, 0, 0, c, -s, 0, s, c];
-  if (ax === 1) return [c, 0, s, 0, 1, 0, -s, 0, c];
-  return [c, -s, 0, s, c, 0, 0, 0, 1];
-}
-function mMul(a: number[], b: number[]): number[] {
-  const r = new Array<number>(9);
-  for (let i = 0; i < 3; i++)
-    for (let j = 0; j < 3; j++)
-      r[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j];
-  return r;
-}
-function vRot(m: number[], v: number[]): number[] {
-  return [
-    Math.round(m[0] * v[0] + m[1] * v[1] + m[2] * v[2]),
-    Math.round(m[3] * v[0] + m[4] * v[1] + m[5] * v[2]),
-    Math.round(m[6] * v[0] + m[7] * v[1] + m[8] * v[2]),
-  ];
-}
-
-interface Move {
-  ax: number;
-  layer: number;
-  dir: number;
-}
-
-function cubeTurn(state: Cubie[], mv: Move): Cubie[] {
-  const r = mRot(mv.ax, (mv.dir * Math.PI) / 2);
-  return state.map((c) =>
-    c.p[mv.ax] === mv.layer ? { p: vRot(r, c.p), m: mMul(r, c.m) } : c
-  );
-}
-
-const CUBE_SCRAMBLE: Move[] = [
-  { ax: 1, layer: -1, dir: 1 },
-  { ax: 0, layer: 1, dir: -1 },
-  { ax: 2, layer: 1, dir: 1 },
-  { ax: 1, layer: 1, dir: -1 },
-  { ax: 0, layer: -1, dir: 1 },
-  { ax: 2, layer: -1, dir: -1 },
-  { ax: 1, layer: -1, dir: -1 },
-  { ax: 0, layer: 1, dir: 1 },
-  { ax: 2, layer: 1, dir: -1 },
-];
-const CUBE_SOL: Move[] = CUBE_SCRAMBLE.slice()
-  .reverse()
-  .map((m) => ({ ax: m.ax, layer: m.layer, dir: -m.dir }));
-// De ti mellomtilstandene, forhåndsregnet én gang ved innlasting.
-const CUBE_STATES: Cubie[][] = (() => {
-  let stt = CUBE_SOLVED;
-  for (const mv of CUBE_SCRAMBLE) stt = cubeTurn(stt, mv);
-  const out = [stt];
-  for (const mv of CUBE_SOL) {
-    stt = cubeTurn(stt, mv);
-    out.push(stt);
-  }
-  return out;
-})();
-
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 const smoothstep = (e0: number, e1: number, x: number) => {
   const v = clamp01((x - e0) / (e1 - e0));
@@ -207,9 +91,7 @@ const smoothstep = (e0: number, e1: number, x: number) => {
 };
 
 export default function Now({ t, lang, now }: { t: Copy; lang: Lang; now: number }) {
-  // Kuben spinner i sin egen rAF-loop; den skal ikke rulle videre når
-  // seksjonen er ute av bildet.
-  const [sectionRef, sectionInView] = useInView<HTMLElement>("200px");
+  const sectionRef = useRef<HTMLElement | null>(null);
   const stageColRef = useRef<HTMLDivElement | null>(null);
   const chapRefs = useRef<(HTMLDivElement | null)[]>([]);
   const textRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -224,27 +106,13 @@ export default function Now({ t, lang, now }: { t: Copy; lang: Lang; now: number
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const caretRef = useRef<HTMLSpanElement | null>(null);
   const crewRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const cubeRef = useRef<HTMLDivElement | null>(null);
-  const cubieRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Interaksjonstilstand som lever utenfor React — skrives per frame.
+  // Tilstand som lever utenfor React — skrives per frame.
   const st = useRef({
     chapIdx: 0,
     // Sist tegnede fremdrift og opasitet per scene; NaN tvinger ny tegning.
-    sceneQ: [NaN, NaN, NaN],
-    sceneO: ["", "", ""],
-    spinX: 0,
-    spinY: 0,
-    vx: 0,
-    vy: 0,
-    ctx: 0,
-    cty: 0,
-    baseY: -34,
-    drag: false,
-    lx: 0,
-    ly: 0,
-    rx: undefined as number | undefined,
-    ry: 0,
+    sceneQ: SCENE_FROM.map(() => NaN),
+    sceneO: SCENE_FROM.map(() => ""),
     lastW: 0,
     lastSH: 0,
   }).current;
@@ -316,54 +184,21 @@ export default function Now({ t, lang, now }: { t: Copy; lang: Lang; now: number
     });
   };
 
-  const cubeFrame = (q: number, still: boolean) => {
-    const els = cubieRefs.current;
-    if (!els.length) return;
-    const n = CUBE_SOL.length;
-    const raw = Math.max(0, Math.min(0.99999, q)) * n;
-    const k = still ? n : Math.floor(raw);
-    let tt = still ? 0 : raw - k;
-    tt = tt < 0.5 ? 2 * tt * tt : 1 - (-2 * tt + 2) ** 2 / 2;
-    const state = CUBE_STATES[Math.min(k, n)];
-    const mv = k < n && !still ? CUBE_SOL[k] : null;
-    const ang = mv ? mv.dir * 90 * tt : 0;
-    for (let i = 0; i < els.length; i++) {
-      const el = els[i];
-      const c = state[i];
-      if (!el || !c) continue;
-      let pre = "";
-      if (mv && c.p[mv.ax] === mv.layer) {
-        // Roterer laget om origo, i verdensrommet, før cubiens egen matrise.
-        pre = `rotate3d(${mv.ax === 0 ? 1 : 0},${mv.ax === 1 ? 1 : 0},${mv.ax === 2 ? 1 : 0},${ang.toFixed(2)}deg) `;
-      }
-      const m = c.m;
-      el.style.transform =
-        `${pre}matrix3d(${m[0]},${m[3]},${m[6]},0,${m[1]},${m[4]},${m[7]},0,` +
-        `${m[2]},${m[5]},${m[8]},0,${c.p[0] * CUBE_S},${c.p[1] * CUBE_S},${c.p[2] * CUBE_S},1)`;
-    }
-    st.baseY = -34 + q * 48;
-    if (cubeRef.current && (still || st.rx === undefined)) {
-      st.rx = -22;
-      st.ry = st.baseY;
-      cubeRef.current.style.transform = `rotateX(-22deg) rotateY(${st.baseY.toFixed(2)}deg)`;
-    }
-  };
-
   /**
    * Tegner scenene for en kontinuerlig posisjon i historien: 0–1 er kapittel
-   * 01, 1–2 kapittel 02 og 2–3 kapittel 03. Scenene tones over i hverandre
-   * rundt grensene i stedet for å bytte brått.
+   * 01 og 1–2 kapittel 02. Scenene tones over i hverandre rundt grensen i
+   * stedet for å bytte brått.
    */
   const renderStory = (pos: number) => {
     const still = prefersReducedMotion();
-    const idx = Math.max(0, Math.min(2, Math.floor(pos)));
+    const idx = Math.max(0, Math.min(LAST, Math.floor(pos)));
     if (idx !== st.chapIdx) setChapter(idx);
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i <= LAST; i++) {
       const from = SCENE_FROM[i];
       const q = still ? 1 : clamp01((pos - i - from) / (SCENE_TO[i] - from));
       let o = 1;
       if (i > 0) o = Math.min(o, clamp01((pos - i) / SCENE_FADE + 0.5));
-      if (i < 2) o = Math.min(o, clamp01((i + 1 - pos) / SCENE_FADE + 0.5));
+      if (i < LAST) o = Math.min(o, clamp01((i + 1 - pos) / SCENE_FADE + 0.5));
       const ov = String(Math.round(o * 1000) / 1000);
       const scene = sceneRefs.current[i];
       if (scene && st.sceneO[i] !== ov) {
@@ -373,8 +208,7 @@ export default function Now({ t, lang, now }: { t: Copy; lang: Lang; now: number
       if (o > 0 && q !== st.sceneQ[i]) {
         st.sceneQ[i] = q;
         if (i === 0) netFrame(q);
-        else if (i === 1) corpFrame(q);
-        else cubeFrame(q, still);
+        else corpFrame(q);
       }
     }
   };
@@ -460,114 +294,12 @@ export default function Now({ t, lang, now }: { t: Copy; lang: Lang; now: number
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t]);
 
-  // Førstegangsoppsett kjøres kun ved montering — ellers ville kuben blitt
-  // nullstilt hver gang seksjonen kom inn i viewporten igjen.
   useEffect(() => {
     fitStage();
-    cubeFrame(0, prefersReducedMotion());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (!sectionInView) return;
-    const spinTick = () => {
-      const el = cubeRef.current;
-      if (!el || !CUBE_SPIN || st.chapIdx !== 2) return;
-      if (prefersReducedMotion()) return;
-      let rx = st.rx;
-      if (rx === undefined) return;
-      let ry = st.ry;
-      if (!st.drag) {
-        st.spinY += st.vy;
-        st.spinX += st.vx;
-        st.vy *= 0.93;
-        st.vx *= 0.93;
-        if (Math.abs(st.vy) < 0.015) st.vy = 0;
-        if (Math.abs(st.vx) < 0.015) st.vx = 0;
-      }
-      st.spinX = Math.max(-70, Math.min(70, st.spinX));
-      const f = (CUBE_FOLLOW / 100) * 24;
-      const tx = -22 + st.cty * f + st.spinX;
-      const ty = st.baseY + st.ctx * f + st.spinY;
-      if (!st.drag && !st.vx && !st.vy && Math.abs(tx - rx) < 0.02 && Math.abs(ty - ry) < 0.02)
-        return;
-      rx += (tx - rx) * 0.1;
-      ry += (ty - ry) * 0.1;
-      st.rx = rx;
-      st.ry = ry;
-      el.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-    };
-    let raf = 0;
-    const loop = () => {
-      raf = requestAnimationFrame(loop);
-      spinTick();
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sectionInView]);
-
-  const onPointerMove = (e: React.PointerEvent) => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    if (st.drag) {
-      const dx = e.clientX - st.lx;
-      const dy = e.clientY - st.ly;
-      st.lx = e.clientX;
-      st.ly = e.clientY;
-      // På touch nulles vertikal spinn — touch-action: pan-y lar siden scrolle.
-      const tilt = e.pointerType === "touch" ? 0 : dy * 0.35;
-      st.spinY += dx * 0.45;
-      st.spinX -= tilt;
-      st.vy = dx * 0.45;
-      st.vx = -tilt;
-      return;
-    }
-    const r = stage.getBoundingClientRect();
-    st.ctx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
-    st.cty = -((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
-    stage.style.cursor = CUBE_SPIN && st.chapIdx === 2 ? "grab" : "default";
-  };
-
-  const onPointerLeave = () => {
-    st.ctx = 0;
-    st.cty = 0;
-  };
-
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (!CUBE_SPIN || st.chapIdx !== 2) return;
-    st.drag = true;
-    st.lx = e.clientX;
-    st.ly = e.clientY;
-    st.vx = 0;
-    st.vy = 0;
-    const stage = stageRef.current;
-    if (stage) {
-      stage.style.cursor = "grabbing";
-      try {
-        stage.setPointerCapture(e.pointerId);
-      } catch {
-        // Eldre nettlesere uten pointer capture — dra fungerer likevel.
-      }
-    }
-  };
-
-  const onPointerUp = () => {
-    if (!st.drag) return;
-    st.drag = false;
-    if (stageRef.current) stageRef.current.style.cursor = "grab";
-  };
-
   const stage = (
-    <div
-      ref={stageRef}
-      className={styles.stage}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onPointerLeave}
-      onPointerDown={onPointerDown}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-    >
+    <div ref={stageRef} className={styles.stage}>
       <div ref={stageInnerRef} className={styles.stageInner}>
         <div
           ref={(el) => {
@@ -654,31 +386,6 @@ export default function Now({ t, lang, now }: { t: Copy; lang: Lang; now: number
           <div className={styles.monitorFoot} />
         </div>
 
-        <div
-          ref={(el) => {
-            sceneRefs.current[2] = el;
-          }}
-          className={`${styles.scene} ${styles.sceneCube}`}
-        >
-          <div ref={cubeRef} className={styles.cube}>
-            {CUBIE_FACES.map((faces, i) => (
-              <div
-                // Statisk liste — indeksen er stabil.
-                key={i}
-                ref={(el) => {
-                  cubieRefs.current[i] = el;
-                }}
-                className={styles.cubie}
-              >
-                {faces.map((color, j) => (
-                  <div key={j} className={styles.face} style={{ transform: FACE_TF[j] }}>
-                    {color ? <span className={styles.sticker} style={{ background: color }} /> : null}
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
     </div>
   );

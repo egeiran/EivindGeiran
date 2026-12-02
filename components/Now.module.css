@@ -175,7 +175,6 @@
 .stage {
   position: relative;
   height: min(410px, calc(100vh - 200px));
-  touch-action: pan-y;
 }
 
 /* 400×410-lerret som fitStage() skalerer ned til flatens faktiske mål. */
@@ -372,47 +371,6 @@
   border-radius: 3px;
   background: rgba(244, 241, 232, 0.16);
 }
-
-/* Kapittel 03: Rubiks kube */
-
-.sceneCube {
-  display: grid;
-  place-items: center;
-  perspective: 1100px;
-}
-
-.cube {
-  position: relative;
-  width: 0;
-  height: 0;
-  transform-style: preserve-3d;
-}
-
-.cubie {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 52px;
-  height: 52px;
-  margin: -26px 0 0 -26px;
-  transform-style: preserve-3d;
-}
-
-/* Hver flate er en tett, svart plate med klistremerket oppå. Uten plata så man
-   gjennom sprekkene og rett på baksiden av fargene på motsatt side. */
-.face {
-  position: absolute;
-  inset: 0;
-  background: #0b0d10;
-  backface-visibility: hidden;
-}
-
-.sticker {
-  position: absolute;
-  inset: 3px;
-  border-radius: 6px;
-}
-
 
 @media (prefers-reduced-motion: reduce) {
 
