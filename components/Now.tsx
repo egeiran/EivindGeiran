@@ -90,7 +90,7 @@ const CREW = ["#d9ff63", "#4fc3c3", "#ff7a4d"];
 /* ---------- Kapittel 03: Rubiks kube ---------- */
 
 const CUBE_S = 52;
-// Klassiske Rubiks-farger; I er innsiden av kuben.
+// Klassiske Rubiks-farger; I er innsiden av kuben og har ikke noe klistremerke.
 const CUBE_FACE = {
   F: "#009e60",
   B: "#0051ba",
@@ -98,15 +98,16 @@ const CUBE_FACE = {
   L: "#ff5800",
   U: "#ffffff",
   D: "#ffd500",
-  I: "#0f1216",
+  I: "",
 };
+// Halve CUBE_S: bitene ligger helt inntil hverandre, så kuben er tett.
 const FACE_TF = [
-  "translateZ(25px)",
-  "rotateY(180deg) translateZ(25px)",
-  "rotateY(90deg) translateZ(25px)",
-  "rotateY(-90deg) translateZ(25px)",
-  "rotateX(90deg) translateZ(25px)",
-  "rotateX(-90deg) translateZ(25px)",
+  "translateZ(26px)",
+  "rotateY(180deg) translateZ(26px)",
+  "rotateY(90deg) translateZ(26px)",
+  "rotateY(-90deg) translateZ(26px)",
+  "rotateX(90deg) translateZ(26px)",
+  "rotateX(-90deg) translateZ(26px)",
 ];
 
 interface Cubie {
@@ -669,8 +670,10 @@ export default function Now({ t, lang, now }: { t: Copy; lang: Lang; now: number
                 }}
                 className={styles.cubie}
               >
-                {faces.map((bg, j) => (
-                  <div key={j} className={styles.face} style={{ transform: FACE_TF[j], background: bg }} />
+                {faces.map((color, j) => (
+                  <div key={j} className={styles.face} style={{ transform: FACE_TF[j] }}>
+                    {color ? <span className={styles.sticker} style={{ background: color }} /> : null}
+                  </div>
                 ))}
               </div>
             ))}

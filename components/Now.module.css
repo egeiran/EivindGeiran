@@ -392,15 +392,24 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: 50px;
-  height: 50px;
-  margin: -25px 0 0 -25px;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
   transform-style: preserve-3d;
 }
 
+/* Hver flate er en tett, svart plate med klistremerket oppå. Uten plata så man
+   gjennom sprekkene og rett på baksiden av fargene på motsatt side. */
 .face {
   position: absolute;
-  inset: 2px;
+  inset: 0;
+  background: #0b0d10;
+  backface-visibility: hidden;
+}
+
+.sticker {
+  position: absolute;
+  inset: 3px;
   border-radius: 6px;
 }
 
