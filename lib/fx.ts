@@ -138,12 +138,18 @@ export function useScrollFrame(frame: FrameFn, deps: unknown[] = []) {
  * framme. Første verdi og redusert bevegelse hopper rett til målet. Står
  * verdien allerede stille, tegnes den på nytt med én gang — da fanges også
  * re-rendringer (filterbytte o.l.) opp av neste scroll-frame.
+ *
+ * Med `jump` hopper verdien rett til målet uten glid — brukes når brukeren drar
+ * i den selv, og etterslep ville føltes som treghet.
  */
-export function useGlide(render: (v: number) => void, tauMs = 110): (target: number) => void {
+export function useGlide(
+  render: (v: number) => void,
+  tauMs = 110
+): (target: number, jump?: boolean) => void {
   const renderRef = useRef(render);
   renderRef.current = render;
   const s = useRef({ v: NaN, target: 0, raf: 0, last: 0 }).current;
-  const setRef = useRef<((target: number) => void) | null>(null);
+  const setRef = useRef<((target: number, jump?: boolean) => void) | null>(null);
   if (!setRef.current) {
     const tick = (ts: number) => {
       // Tidsbasert demping, så glidet er like langt på 60 og 120 Hz.
@@ -158,8 +164,15 @@ export function useGlide(render: (v: number) => void, tauMs = 110): (target: num
       }
       renderRef.current(s.v);
     };
-    setRef.current = (target) => {
+    setRef.current = (target, jump) => {
       s.target = target;
+      if (jump) {
+        cancelAnimationFrame(s.raf);
+        s.raf = 0;
+        s.v = target;
+        renderRef.current(target);
+        return;
+      }
       if (s.raf) return;
       if (Number.isNaN(s.v) || prefersReducedMotion() || Math.abs(target - s.v) < 1e-4) {
         s.v = target;

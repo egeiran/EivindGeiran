@@ -122,14 +122,60 @@
   width: 1px;
 }
 
+/* Streken er 2 px, men flaten man kan gripe er 28. touch-action lar siden
+   fortsatt scrolles loddrett med fingeren på streken. */
 .playhead {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0%;
+  width: 28px;
+  margin-left: -14px;
+  pointer-events: auto;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.playhead::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 13px;
   width: 2px;
   background: var(--lime);
   box-shadow: 0 0 18px 4px rgba(217, 255, 99, 0.32);
+}
+
+/* Grepet. */
+.playhead::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 9px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lime);
+  transition:
+    transform 200ms var(--ease-pop),
+    box-shadow 200ms ease;
+}
+
+.playhead:hover::after,
+.playhead[data-drag]::after {
+  transform: scale(1.5);
+  box-shadow: 0 0 0 5px rgba(217, 255, 99, 0.18);
+}
+
+.playhead:focus-visible::after {
+  transform: scale(1.5);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 5px var(--lime);
 }
 
 .band {
@@ -311,6 +357,12 @@
   font-family: var(--font-mono), monospace;
   font-size: 11.5px;
   color: rgba(244, 241, 232, 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playhead::after {
+    transition: none;
+  }
 }
 
 @media (max-width: 820px) {

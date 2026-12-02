@@ -59,6 +59,7 @@ export interface Copy {
   blameHint: string;
   concurrent: string;
   ganttHint: string;
+  scrubLabel: string;
   rollMeta: string;
   framesWord: string;
   lifeTitle: string;
@@ -114,7 +115,8 @@ export const COPY: Record<Lang, Copy> = {
       "Hver rute er én måned. Fargen viser hva som dominerte, tallet hvor mange roller som løp samtidig.",
     blameHint: "Hold over en linje for å se commiten",
     concurrent: "roller samtidig",
-    ganttHint: "Rull for å spole gjennom årene",
+    ganttHint: "Rull eller dra for å spole gjennom årene",
+    scrubLabel: "Tidspunkt i tidslinja",
     rollMeta: "Rull 01 · Trondheim · 2024–2026",
     framesWord: "bilder",
     lifeTitle: "Filmrull.",
@@ -226,7 +228,8 @@ export const COPY: Record<Lang, Copy> = {
       "Each square is one month. Colour shows what dominated, the number how many roles ran at once.",
     blameHint: "Hover a line to see the commit",
     concurrent: "roles at once",
-    ganttHint: "Scroll to sweep through the years",
+    ganttHint: "Scroll or drag to sweep through the years",
+    scrubLabel: "Point in the timeline",
     rollMeta: "Roll 01 · Trondheim · 2024–2026",
     framesWord: "frames",
     lifeTitle: "Film roll.",

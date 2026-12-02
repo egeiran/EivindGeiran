@@ -17,6 +17,10 @@ const BAND_ORDER: ExperienceType[] = ["Betalt", "Frivillig", "Utdanning"];
 const SCRUB_FROM = 0.92;
 const SCRUB_TO = 0.3;
 
+// Så langt må siden scrolles etter et drag før playheaden slippes fri igjen.
+// Litt slark, så en skjelven styreflate ikke river den løs med en gang.
+const RELEASE_PX = 24;
+
 interface Props {
   t: Copy;
   lang: Lang;
@@ -71,6 +75,7 @@ export default function GanttView({ t, lang, vms, axis, now }: Props) {
   }, [minY, maxY]);
 
   const chartRef = useRef<HTMLDivElement | null>(null);
+  const overlayRef = useRef<HTMLDivElement | null>(null);
   const headRef = useRef<HTMLDivElement | null>(null);
   const yearRef = useRef<HTMLDivElement | null>(null);
   const monRef = useRef<HTMLDivElement | null>(null);
@@ -78,8 +83,14 @@ export default function GanttView({ t, lang, vms, axis, now }: Props) {
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const segRefs = useRef<(HTMLDivElement | null)[]>([]);
 
+  // Playheaden når brukeren har tatt den: `p` er satt så lenge den er holdt
+  // eller står der den ble sluppet. null betyr at scrollen styrer.
+  const manual = useRef({ p: null as number | null, drag: false, grab: 0, y: 0 }).current;
+  const lastP = useRef(0);
+
   // Tegner diagrammet for en fremdrift p (0 = første år, 1 = aksens slutt).
   const render = (p: number) => {
+    lastP.current = p;
     const year = minY + p * (maxY - minY);
     // Aksen har luft etter «nå» (maxY = now + margin); informasjonsverdiene
     // (måned, aktive roller, samtidighet) klampes til nå så slutt-tilstanden
@@ -94,15 +105,18 @@ export default function GanttView({ t, lang, vms, axis, now }: Props) {
       if (el.style[prop] !== v) el.style[prop] = v;
     };
 
-    if (headRef.current) setStyle(headRef.current, "left", `${p * 100}%`);
-    if (yearRef.current) {
-      const yv = String(Math.floor(yEff));
-      if (yearRef.current.textContent !== yv) yearRef.current.textContent = yv;
+    const yv = String(Math.floor(yEff));
+    const mv = MONTHS[lang][Math.max(0, Math.min(11, Math.floor((yEff % 1) * 12)))];
+    if (headRef.current) {
+      setStyle(headRef.current, "left", `${p * 100}%`);
+      const text = `${mv} ${yv}`;
+      if (headRef.current.getAttribute("aria-valuetext") !== text) {
+        headRef.current.setAttribute("aria-valuetext", text);
+        headRef.current.setAttribute("aria-valuenow", yEff.toFixed(2));
+      }
     }
-    if (monRef.current) {
-      const mv = MONTHS[lang][Math.max(0, Math.min(11, Math.floor((yEff % 1) * 12)))];
-      if (monRef.current.textContent !== mv) monRef.current.textContent = mv;
-    }
+    if (yearRef.current && yearRef.current.textContent !== yv) yearRef.current.textContent = yv;
+    if (monRef.current && monRef.current.textContent !== mv) monRef.current.textContent = mv;
 
     const live: Record<number, boolean> = {};
     for (let i = 0; i < segFlat.length; i++) {
@@ -134,10 +148,75 @@ export default function GanttView({ t, lang, vms, axis, now }: Props) {
   // Fremdriften glir etter scrollen i stedet for å hakke.
   const glide = useGlide(render, 140);
 
+  const setManual = (p: number) => {
+    manual.p = Math.max(0, Math.min(1, p));
+    manual.y = window.scrollY;
+    glide(manual.p, true);
+  };
+
+  // Fremdriften under pekeren. Avstanden til streken da den ble grepet trekkes
+  // fra, så den ikke hopper til midten av fingeren.
+  const pointerP = (clientX: number) => {
+    const o = overlayRef.current;
+    if (!o) return lastP.current;
+    const r = o.getBoundingClientRect();
+    return (clientX - manual.grab - r.left) / Math.max(1, r.width);
+  };
+
+  const onHeadDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const head = headRef.current;
+    if (!head || e.button !== 0) return;
+    head.setPointerCapture(e.pointerId);
+    const r = head.getBoundingClientRect();
+    manual.grab = e.clientX - (r.left + r.width / 2);
+    manual.drag = true;
+    head.setAttribute("data-drag", "");
+    setManual(pointerP(e.clientX));
+  };
+
+  const onHeadMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (manual.drag) setManual(pointerP(e.clientX));
+  };
+
+  const onHeadUp = () => {
+    if (!manual.drag) return;
+    manual.drag = false;
+    manual.y = window.scrollY;
+    headRef.current?.removeAttribute("data-drag");
+  };
+
+  const onHeadKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const month = 1 / 12 / (maxY - minY);
+    // Lufta etter «nå» viser ingenting nytt, så End stopper på nå.
+    const end = (now - minY) / (maxY - minY);
+    const from = Math.min(lastP.current, end);
+    const next: Record<string, number> = {
+      ArrowLeft: from - month,
+      ArrowDown: from - month,
+      ArrowRight: Math.min(end, from + month),
+      ArrowUp: Math.min(end, from + month),
+      PageDown: from - month * 12,
+      PageUp: Math.min(end, from + month * 12),
+      Home: 0,
+      End: end,
+    };
+    if (!(e.key in next)) return;
+    e.preventDefault();
+    setManual(next[e.key]);
+  };
+
   useScrollFrame(
-    ({ vh }) => {
+    ({ scrollY, vh }) => {
       const chart = chartRef.current;
       if (!chart) return;
+      if (manual.p !== null) {
+        if (manual.drag || Math.abs(scrollY - manual.y) < RELEASE_PX) {
+          // Resize og filterbytte skal ikke flytte den, men radene må tegnes.
+          glide(manual.p, true);
+          return;
+        }
+        manual.p = null;
+      }
       const r = chart.getBoundingClientRect();
       // Er diagrammet utenfor bildet står alle verdiene stille uansett.
       if (r.bottom < -200 || r.top > vh + 200) return;
@@ -196,7 +275,7 @@ export default function GanttView({ t, lang, vms, axis, now }: Props) {
       </div>
 
       <div ref={chartRef} className={styles.chart}>
-        <div className={styles.overlay}>
+        <div ref={overlayRef} className={styles.overlay}>
           {ticks.map((tk) => (
             <div
               key={tk.year}
@@ -208,7 +287,22 @@ export default function GanttView({ t, lang, vms, axis, now }: Props) {
               }}
             />
           ))}
-          <div ref={headRef} className={styles.playhead} />
+          <div
+            ref={headRef}
+            className={styles.playhead}
+            role="slider"
+            tabIndex={0}
+            aria-label={t.scrubLabel}
+            aria-valuemin={+minY.toFixed(2)}
+            aria-valuemax={+now.toFixed(2)}
+            aria-valuenow={+minY.toFixed(2)}
+            onPointerDown={onHeadDown}
+            onPointerMove={onHeadMove}
+            onPointerUp={onHeadUp}
+            onPointerCancel={onHeadUp}
+            onLostPointerCapture={onHeadUp}
+            onKeyDown={onHeadKey}
+          />
         </div>
 
         {bands.map((band) => {
