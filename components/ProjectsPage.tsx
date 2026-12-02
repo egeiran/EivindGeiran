@@ -3,20 +3,23 @@
 import Link from "next/link";
 import { COPY } from "@/lib/copy";
 import { useLang } from "@/lib/lang";
+import type { Offer } from "@/lib/offers";
 import { PROJECTS } from "@/lib/projects";
+import Desk from "./desk/Desk";
 import Footer from "./Footer";
 import Header from "./Header";
 import styles from "./ProjectsPage.module.css";
 
-export default function ProjectsPage() {
+export default function ProjectsPage({ offers }: { offers: Offer[] }) {
   const [lang, setLang] = useLang();
   const t = COPY[lang];
   return (
     <>
       <Header lang={lang} setLang={setLang} t={t} base="/" />
-      <main id="top" className={styles.main}>
-        <h1 className={styles.title}>{t.projectsTitle}</h1>
+      <main id="top">
+        <Desk lang={lang} offers={offers} />
 
+        <div className={styles.main}>
         {/* Alle rader har samme høyde, samme skriftstørrelse og samme kolonner,
             uansett hvor langt navnet er og hvor mange lenker det har. */}
         <ul className={styles.list}>
@@ -52,6 +55,7 @@ export default function ProjectsPage() {
         <Link href="/" className={styles.back}>
           <span aria-hidden="true">←</span> {t.projectsBack}
         </Link>
+        </div>
       </main>
       <Footer t={t} />
     </>

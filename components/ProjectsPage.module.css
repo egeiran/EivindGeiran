@@ -1,14 +1,5 @@
 .main {
-  padding: 132px var(--gutter) 72px;
-}
-
-.title {
-  margin: 0 0 40px;
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
-  font-size: clamp(min(44px, 11vw), 7vw, 104px);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
+  padding: 72px var(--gutter);
 }
 
 .list {
@@ -126,7 +117,7 @@
 
 @media (max-width: 700px) {
   .main {
-    padding-top: 104px;
+    padding-top: 40px;
   }
 
   .row {
