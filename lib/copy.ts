@@ -19,6 +19,8 @@ export interface ProjectCopy {
   videoId?: string;
   /** Ankertekst på lenken til filmen på YouTube. */
   videoLabel?: string;
+  /** Egen skjerm i kortet i stedet for selve nettsiden. */
+  screen?: "offers";
 }
 
 export interface CtaCopy {
@@ -171,6 +173,7 @@ export const COPY: Record<Lang, Copy> = {
         tag: "WIP",
         url: "https://github.com/egeiran",
         webUrl: "https://tilbud.eivindgeiran.no/",
+        screen: "offers",
         link: "GitHub",
         openLabel: "Åpne prosjektet",
         description:
@@ -284,6 +287,7 @@ export const COPY: Record<Lang, Copy> = {
         tag: "WIP",
         url: "https://github.com/egeiran",
         webUrl: "https://tilbud.eivindgeiran.no/",
+        screen: "offers",
         link: "GitHub",
         openLabel: "Open project",
         description:

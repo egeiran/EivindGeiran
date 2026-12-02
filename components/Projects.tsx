@@ -2,8 +2,10 @@
 
 import type { Copy, ProjectCopy } from "@/lib/copy";
 import { LINKS } from "@/lib/copy";
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { useDeferredMount, useReveal } from "@/lib/fx";
+import type { Offer } from "@/lib/offers";
+import OfferScreen from "./OfferScreen";
 import headStyles from "./SectionHead.module.css";
 import styles from "./Projects.module.css";
 
@@ -17,11 +19,14 @@ function LivePreview({
   title,
   label,
   className,
+  screen,
 }: {
   url: string;
   title: string;
   label: string;
   className: string;
+  /** Vises i stedet for selve nettsiden. */
+  screen?: ReactNode;
 }) {
   const [expansion, setExpansion] = useState<Expansion | null>(null);
   // Iframen er en hel nettside til. Den skal ikke lastes mens heroen fortsatt
@@ -104,7 +109,9 @@ function LivePreview({
       style={previewStyle}
       aria-busy={expansion ? "true" : undefined}
     >
-      {showFrame ? (
+      {screen ? (
+        screen
+      ) : showFrame ? (
         <iframe
           src={url}
           title={`Forhåndsvisning av ${title}`}
@@ -232,7 +239,7 @@ function FilmPreview({
   );
 }
 
-function Card({ p, delay }: { p: ProjectCopy; delay: number }) {
+function Card({ p, delay, offers }: { p: ProjectCopy; delay: number; offers: Offer[] }) {
   const ref = useReveal<HTMLElement>(delay);
   return (
     <article ref={ref} className={styles.card}>
@@ -246,7 +253,13 @@ function Card({ p, delay }: { p: ProjectCopy; delay: number }) {
           className={styles.cardShot}
         />
       ) : (
-        <LivePreview url={p.webUrl} title={p.name} label={p.openLabel} className={styles.cardShot} />
+        <LivePreview
+          url={p.webUrl}
+          title={p.name}
+          label={p.openLabel}
+          className={styles.cardShot}
+          screen={p.screen === "offers" && offers.length ? <OfferScreen offers={offers} /> : null}
+        />
       )}
       <div className={styles.cardBody}>
         <div className={styles.cardMeta}>
@@ -271,7 +284,7 @@ function Card({ p, delay }: { p: ProjectCopy; delay: number }) {
   );
 }
 
-export default function Projects({ t }: { t: Copy }) {
+export default function Projects({ t, offers }: { t: Copy; offers: Offer[] }) {
   return (
     <section id="prosjekter" className={styles.section}>
       <div className={headStyles.head}>
@@ -322,7 +335,7 @@ export default function Projects({ t }: { t: Copy }) {
 
       <div className={styles.grid}>
         {t.projects.map((p, i) => (
-          <Card key={p.name} p={p} delay={(i % 3) * 80} />
+          <Card key={p.name} p={p} delay={(i % 3) * 80} offers={offers} />
         ))}
       </div>
     </section>
