@@ -19,7 +19,8 @@ import type { Offer } from "@/lib/offers";
 import { PROJECTS, type ProjectId } from "@/lib/projects";
 import type { Lang } from "@/lib/types";
 import Learn from "./Learn";
-import { MnistPad, MnistReadout, Nhl, NotePad, Phone, Receipt, Shelf } from "./Toys";
+import Nhl from "./Nhl";
+import { MnistPad, MnistReadout, NotePad, Phone, Receipt, Shelf } from "./Toys";
 import styles from "./Desk.module.css";
 
 // Kort Forklart og Slipsgutta bruker serif i overskriftene sine.
@@ -351,7 +352,7 @@ export default function Desk({ lang, offers }: { lang: Lang; offers: Offer[] }) 
             <MnistReadout result={digit} />
           </>
         ) : null}
-        {up === "puck" ? <Nhl t={t} lang={lang} /> : null}
+        {up === "puck" ? <Nhl t={t} /> : null}
         {up === "screen" ? (
           <Receipt t={t} offers={offers} cart={cart} clear={() => setCart([])} />
         ) : null}

@@ -6,7 +6,6 @@ import type { DeskCopy } from "@/lib/desk/copy";
 import { loadModel, predict, toInput, type Model, type Prediction } from "@/lib/desk/mnist";
 import type { PhoneApp } from "@/lib/desk/types";
 import type { Offer } from "@/lib/offers";
-import type { Lang } from "@/lib/types";
 import styles from "./Toys.module.css";
 
 /* Det man bruker på flatene. Alt er små utsnitt av de ekte produktene, med
@@ -347,64 +346,6 @@ export function MnistReadout({ result }: { result: Prediction | null }) {
           </div>
         ))}
       </div>
-    </div>
-  );
-}
-
-/* ---------- NHL ---------- */
-
-const PROB = [0.52, 0.21, 0.27];
-
-export function Nhl({ t, lang }: { t: DeskCopy; lang: Lang }) {
-  const [odds, setOdds] = useState(1.9);
-  const ev = PROB[0] * odds - 1;
-  const num = (v: number) => v.toLocaleString(lang === "no" ? "nb-NO" : "en-GB", { minimumFractionDigits: 2 });
-  return (
-    <div className={styles.nhl}>
-      <h4>{ev >= 0.15 ? t.bet : t.noBet}</h4>
-      <div className={styles.teams}>
-        <span>
-          Edmonton<small>{t.home}</small>
-        </span>
-        <span>
-          {t.draw}
-          <small>{t.regular}</small>
-        </span>
-        <span>
-          Seattle<small>{t.away}</small>
-        </span>
-      </div>
-      <div className={styles.prob}>
-        {PROB.map((p, i) => (
-          <span key={i} style={{ flex: p, background: ["#1d4fd7", "#7d8894", "#d3222f"][i] }}>
-            {Math.round(p * 100)} %
-          </span>
-        ))}
-      </div>
-      <label>
-        <span>
-          {t.odds} <output>{num(odds)}</output>
-        </span>
-        <input type="range" min={1.3} max={3} step={0.05} value={odds} onChange={(e) => setOdds(+e.target.value)} />
-      </label>
-      <dl>
-        <div>
-          <dt>{t.model}</dt>
-          <dd>{Math.round(PROB[0] * 100)} %</dd>
-        </div>
-        <div>
-          <dt>{t.implied}</dt>
-          <dd>{Math.round(100 / odds)} %</dd>
-        </div>
-        <div>
-          <dt>{t.ev}</dt>
-          <dd>
-            {ev < 0 ? "−" : "+"}
-            {Math.abs(ev * 100).toFixed(0)} %
-          </dd>
-        </div>
-      </dl>
-      <p>{t.example}</p>
     </div>
   );
 }

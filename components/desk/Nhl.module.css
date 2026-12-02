@@ -1,0 +1,202 @@
+.nhl {
+  padding: 22px;
+  border-radius: 24px;
+  background: #eef4f7;
+  color: #11151b;
+  font-size: 15px;
+  line-height: 1.35;
+  color-scheme: light;
+}
+
+.state {
+  margin: 0;
+  color: rgba(244, 241, 232, 0.7);
+}
+
+.nhl h3 {
+  min-height: 2.1em;
+  margin: 0 0 14px;
+  font: 400 30px/1.05 var(--font-serif), Georgia, serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.rink {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ice {
+  fill: #fff;
+  stroke: #11151b;
+  stroke-width: 3;
+}
+
+.red {
+  stroke: #d3222f;
+  stroke-width: 4;
+  stroke-dasharray: 10 5;
+}
+
+.blue {
+  stroke: #1d4fd7;
+  stroke-width: 6;
+}
+
+.goal {
+  stroke: #d3222f;
+  stroke-width: 1.5;
+}
+
+.ring,
+.dot {
+  fill: none;
+  stroke: #1d4fd7;
+  stroke-width: 1.5;
+}
+
+.dot {
+  stroke: #d3222f;
+}
+
+.puck {
+  transition: transform 900ms var(--ease-pop);
+}
+
+.puck ellipse {
+  fill: #0b0d10;
+}
+
+.puck ellipse[data-top] {
+  fill: #2a3039;
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.teams label {
+  display: block;
+  min-width: 0;
+}
+
+.teams label:last-child {
+  text-align: right;
+}
+
+.teams label > span:first-child {
+  display: block;
+  font-size: 13px;
+  color: #55606c;
+}
+
+.teams select {
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid #b9c6cf;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: 700 16px var(--font-body), sans-serif;
+}
+
+.form {
+  display: inline-flex;
+  gap: 5px;
+  height: 10px;
+  margin-top: 9px;
+}
+
+.form i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #9aa7b2;
+}
+
+.form i[data-w] {
+  background: #11151b;
+  box-shadow: none;
+}
+
+.prob {
+  display: flex;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #dbe5ec;
+  color: #fff;
+  font: 500 14px var(--font-mono), monospace;
+}
+
+.prob span {
+  display: grid;
+  place-items: center;
+  flex-basis: 0;
+  min-width: 0;
+  background: #1d4fd7;
+  transition: flex-grow 700ms var(--ease-pop);
+}
+
+.prob span:nth-child(2) {
+  background: #7d8894;
+}
+
+.prob span:nth-child(3) {
+  background: #d3222f;
+}
+
+.legend {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #55606c;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.acts button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #b9c6cf;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.acts button:hover {
+  border-color: #11151b;
+}
+
+.teams select:focus-visible,
+.acts button:focus-visible {
+  outline: 2px solid #1d4fd7;
+  outline-offset: 2px;
+}
+
+.note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: #55606c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puck,
+  .prob span {
+    transition: none;
+  }
+}
