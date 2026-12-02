@@ -129,7 +129,7 @@ export const COPY: Record<Lang, Copy> = {
       {
         tag: "STUDIUM",
         title: "Datateknologi, NTNU",
-        detail: "Master i Trondheim. Fordypning mot maskinlæring og systemutvikling.",
+        detail: "Master i Trondheim. Fordypning mot maskinlæring og AI.",
         since: "siden aug 2024",
       },
       {
@@ -241,7 +241,7 @@ export const COPY: Record<Lang, Copy> = {
       {
         tag: "STUDIES",
         title: "Computer Science, NTNU",
-        detail: "MSc in Trondheim, majoring in machine learning and systems development.",
+        detail: "MSc in Trondheim, majoring in machine learning and AI.",
         since: "since Aug 2024",
       },
       {
