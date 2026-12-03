@@ -25,7 +25,7 @@ const jetbrains = JetBrains_Mono({
 
 const DESCRIPTION =
   "Eivind Geiran er datateknologistudent ved NTNU i Trondheim. Portefølje, " +
-  "erfaring og prosjekter — Kort Forklart, NHL ML Prediction Model og tilbudsscraper.";
+  "erfaring og prosjekter — Kort Forklart, Slipsgutta, Vane, Blålinja og Tilbud.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -49,6 +49,9 @@ export const metadata: Metadata = {
     "CV",
     "utvikler",
     "Kort Forklart",
+    "Slipsgutta",
+    "Vane",
+    "Blålinja",
   ],
   alternates: { canonical: "/" },
   robots: {

@@ -55,7 +55,7 @@ export default function Site({ experiences, now, offers }: Props) {
       <Header lang={lang} setLang={setLang} t={t} />
       <main id="top">
         <Hero t={t} />
-        <Marquee t={t} />
+        <Marquee t={t} lang={lang} />
         <Now t={t} lang={lang} now={now} />
         <ProjectCube t={t} lang={lang} offers={offers} />
         <ExperienceSection t={t} lang={lang} vms={vms} now={now} />

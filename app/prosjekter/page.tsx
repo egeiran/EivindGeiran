@@ -3,7 +3,7 @@ import ProjectsPage from "@/components/ProjectsPage";
 import { getOffers } from "@/lib/offers";
 
 const DESCRIPTION =
-  "Prosjektene til Eivind Geiran: Kort Forklart, Slipsgutta, Vane, Tilbud, MNIST fra bunnen og Blålinja.";
+  "Prosjektene til Eivind Geiran: Kort Forklart, Slipsgutta, Vane, Blålinja, Tilbud og MNIST fra bunnen.";
 
 export const metadata: Metadata = {
   title: "Prosjekter",

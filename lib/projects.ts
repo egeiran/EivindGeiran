@@ -24,7 +24,10 @@ export interface Project {
 const GITHUB: Localized = { no: "GitHub", en: "GitHub" };
 const LIVE: Localized = { no: "I drift", en: "Live" };
 
-/** Rekkefølgen er den kuben snur seg i, og den på prosjektsiden. */
+/**
+ * Rekkefølgen er den kuben snur seg i, den på prosjektsiden og den i båndet.
+ * Sidene er valgt så to som følger hverandre alltid ligger inntil hverandre.
+ */
 export const PROJECTS: Project[] = [
   {
     id: "kf",
@@ -86,6 +89,30 @@ export const PROJECTS: Project[] = [
     image: "/img/prosjekter/vane.webp",
   },
   {
+    id: "nhl",
+    name: { no: "Blålinja", en: "Blålinja" },
+    status: LIVE,
+    line: {
+      no: "En modell som tipper NHL-kamper.",
+      en: "A model that picks NHL games.",
+    },
+    description: {
+      no: "Tipper vinneren i hver NHL-kamp, medregnet overtid. Prognosene logges før kampene, og siden viser åpent hvor ofte modellen treffer.",
+      en: "Picks the winner of every NHL game, including overtime. The picks are logged before the games, and the site shows openly how often the model is right.",
+    },
+    stack: ["Python", "scikit-learn", "Pandas"],
+    links: [
+      {
+        label: { no: "Se prognosene", en: "See the picks" },
+        url: "https://nhl-ml.eivindgeiran.no/",
+      },
+      { label: GITHUB, url: "https://github.com/egeiran/NHL-ML-Prediction-Model" },
+    ],
+    tint: "#5b8bff",
+    face: "L",
+    image: "/img/prosjekter/nhl.webp",
+  },
+  {
     id: "tilbud",
     name: { no: "Tilbud", en: "Tilbud" },
     status: LIVE,
@@ -123,31 +150,7 @@ export const PROJECTS: Project[] = [
       },
     ],
     tint: "#4fc3c3",
-    face: "L",
-    image: "/img/prosjekter/mnist.webp",
-  },
-  {
-    id: "nhl",
-    name: { no: "Blålinja", en: "Blålinja" },
-    status: LIVE,
-    line: {
-      no: "En modell som tipper NHL-kamper.",
-      en: "A model that picks NHL games.",
-    },
-    description: {
-      no: "Tipper vinneren i hver NHL-kamp, medregnet overtid. Prognosene logges før kampene, og siden viser åpent hvor ofte modellen treffer.",
-      en: "Picks the winner of every NHL game, including overtime. The picks are logged before the games, and the site shows openly how often the model is right.",
-    },
-    stack: ["Python", "scikit-learn", "Pandas"],
-    links: [
-      {
-        label: { no: "Se prognosene", en: "See the picks" },
-        url: "https://nhl-ml.eivindgeiran.no/",
-      },
-      { label: GITHUB, url: "https://github.com/egeiran/NHL-ML-Prediction-Model" },
-    ],
-    tint: "#5b8bff",
     face: "D",
-    image: "/img/prosjekter/nhl.webp",
+    image: "/img/prosjekter/mnist.webp",
   },
 ];
