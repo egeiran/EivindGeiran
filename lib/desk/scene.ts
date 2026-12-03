@@ -127,7 +127,7 @@ export async function createDesk(o: DeskOptions): Promise<DeskHandle> {
     return t;
   };
   const [tPad, tBook, tPuck] = await Promise.all(
-    ["/img/pult/mnist.webp", "/img/prosjekter/kf.webp", "/img/prosjekter/nhl.webp"].map(load)
+    ["/img/pult/mnist.webp", "/img/prosjekter/kf.webp", "/img/pult/puck.webp"].map(load)
   );
   // Appene hentes først når noen åpner dem.
   const apps = new Map<string, Promise<THREE.Texture>>();

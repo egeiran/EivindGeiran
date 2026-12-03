@@ -128,20 +128,20 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "nhl",
-    name: { no: "NHL-modellen", en: "NHL model" },
-    status: { no: "Under arbeid", en: "In progress" },
+    name: { no: "Blålinja", en: "Blålinja" },
+    status: LIVE,
     line: {
-      no: "Sannsynligheter for hvert utfall i NHL.",
-      en: "Probabilities for every NHL outcome.",
+      no: "En modell som tipper NHL-kamper.",
+      en: "A model that picks NHL games.",
     },
     description: {
-      no: "Predikerer kampene, sjekker oddsen hos Norsk Tipping og sier fra når de er uenige nok. Et fiktivt fond følger resultatet.",
-      en: "Predicts the games, checks Norsk Tipping's odds and speaks up when they disagree enough. A fictional fund tracks the result.",
+      no: "Tipper vinneren i hver NHL-kamp, medregnet overtid. Prognosene logges før kampene, og siden viser åpent hvor ofte modellen treffer.",
+      en: "Picks the winner of every NHL game, including overtime. The picks are logged before the games, and the site shows openly how often the model is right.",
     },
     stack: ["Python", "scikit-learn", "Pandas"],
     links: [
       {
-        label: { no: "Åpne prosjektet", en: "Open project" },
+        label: { no: "Se prognosene", en: "See the picks" },
         url: "https://nhl-ml.eivindgeiran.no/",
       },
       { label: GITHUB, url: "https://github.com/egeiran/NHL-ML-Prediction-Model" },

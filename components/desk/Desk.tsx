@@ -300,63 +300,65 @@ export default function Desk({ lang, offers }: { lang: Lang; offers: Offer[] }) 
         >
           ✕
         </button>
-        {project ? (
-          <>
-            <h2 style={{ color: project.tint }}>{project.name[lang]}</h2>
-            <p className={styles.desc}>{project.description[lang]}</p>
-            <p className={styles.stack}>{project.stack.join(" · ")}</p>
-            <div className={styles.links}>
-              {project.links.map((l, i) => (
-                <a
-                  key={l.url}
-                  href={l.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-second={i ? "" : undefined}
+        <div className={styles.scroll}>
+          {project ? (
+            <>
+              <h2 style={{ color: project.tint }}>{project.name[lang]}</h2>
+              <p className={styles.desc}>{project.description[lang]}</p>
+              <p className={styles.stack}>{project.stack.join(" · ")}</p>
+              <div className={styles.links}>
+                {project.links.map((l, i) => (
+                  <a
+                    key={l.url}
+                    href={l.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-second={i ? "" : undefined}
+                  >
+                    {l.label[lang]} <span aria-hidden="true">↗</span>
+                  </a>
+                ))}
+              </div>
+            </>
+          ) : up === "phone" ? (
+            <>
+              <h2>{t.twoApps}</h2>
+              <p className={styles.desc}>{t.twoAppsHint}</p>
+              {PROJECTS.filter((p) => p.id === "vane" || p.id === "slips").map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={styles.app}
+                  onClick={() => setApp(p.id as PhoneApp)}
                 >
-                  {l.label[lang]} <span aria-hidden="true">↗</span>
-                </a>
+                  <b style={{ color: p.tint }}>{p.name[lang]}</b>
+                  {p.line[lang]}
+                </button>
               ))}
-            </div>
-          </>
-        ) : up === "phone" ? (
-          <>
-            <h2>{t.twoApps}</h2>
-            <p className={styles.desc}>{t.twoAppsHint}</p>
-            {PROJECTS.filter((p) => p.id === "vane" || p.id === "slips").map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                className={styles.app}
-                onClick={() => setApp(p.id as PhoneApp)}
-              >
-                <b style={{ color: p.tint }}>{p.name[lang]}</b>
-                {p.line[lang]}
-              </button>
-            ))}
-          </>
-        ) : up === "postit" ? (
-          <>
-            <h2>{t.noteTitle}</h2>
-            <p className={styles.desc}>{t.noteHint}</p>
-            <div className={styles.links}>
-              <button type="button" onClick={stick}>
-                {t.stick}
-              </button>
-            </div>
-          </>
-        ) : null}
-        {up === "tablet" ? (
-          <>
-            <p className={styles.desc}>{t.padHint}</p>
-            <MnistReadout result={digit} />
-          </>
-        ) : null}
-        {up === "puck" ? <Nhl t={t} /> : null}
-        {up === "screen" ? (
-          <Receipt t={t} offers={offers} cart={cart} clear={() => setCart([])} />
-        ) : null}
-        {inPanel ? <Learn t={t} lang={lang} /> : null}
+            </>
+          ) : up === "postit" ? (
+            <>
+              <h2>{t.noteTitle}</h2>
+              <p className={styles.desc}>{t.noteHint}</p>
+              <div className={styles.links}>
+                <button type="button" onClick={stick}>
+                  {t.stick}
+                </button>
+              </div>
+            </>
+          ) : null}
+          {up === "tablet" ? (
+            <>
+              <p className={styles.desc}>{t.padHint}</p>
+              <MnistReadout result={digit} />
+            </>
+          ) : null}
+          {up === "puck" ? <Nhl t={t} /> : null}
+          {up === "screen" ? (
+            <Receipt t={t} offers={offers} cart={cart} clear={() => setCart([])} />
+          ) : null}
+          {inPanel ? <Learn t={t} lang={lang} /> : null}
+        </div>
       </aside>
     </section>
   );

@@ -1,11 +1,15 @@
 .nhl {
-  padding: 22px;
-  border-radius: 24px;
-  background: #eef4f7;
-  color: #11151b;
+  --slate: #1b3644;
+  --blue: #1f4fff;
+  padding: 24px 22px 20px;
+  border-radius: 20px;
+  background: #eff5f3;
+  color: var(--slate);
+  font-family: var(--font-mona), Arial, sans-serif;
   font-size: 15px;
-  line-height: 1.35;
+  line-height: 1.4;
   color-scheme: light;
+  overflow: hidden;
 }
 
 .state {
@@ -13,74 +17,134 @@
   color: rgba(244, 241, 232, 0.7);
 }
 
+.nhl h3,
+.nhl h3 b,
+.acc b {
+  font-weight: 300;
+  font-stretch: 115%;
+  letter-spacing: -0.03em;
+}
+
 .nhl h3 {
-  min-height: 2.1em;
-  margin: 0 0 14px;
-  font: 400 30px/1.05 var(--font-serif), Georgia, serif;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  margin: 0;
+  font-size: 33px;
+  line-height: 1.08;
 }
 
-.rink {
+.nhl h3 b {
   display: block;
-  width: 100%;
-  height: auto;
+  color: var(--blue);
 }
 
-.ice {
-  fill: #fff;
-  stroke: #11151b;
-  stroke-width: 3;
+.sub {
+  margin: 10px 0 0;
+  color: #48606c;
 }
 
-.red {
-  stroke: #d3222f;
-  stroke-width: 4;
-  stroke-dasharray: 10 5;
+.tabs {
+  display: flex;
+  gap: 18px;
+  margin: 18px 0 14px;
 }
 
-.blue {
-  stroke: #1d4fd7;
-  stroke-width: 6;
+.tabs button {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: #48606c;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
 }
 
-.goal {
-  stroke: #d3222f;
-  stroke-width: 1.5;
+.tabs button:disabled {
+  cursor: default;
 }
 
-.ring,
-.dot {
+.tabs button[aria-pressed="true"] {
+  border-color: var(--blue);
+  color: var(--slate);
+  font-weight: 600;
+}
+
+/* Kveldens kamper, med den blå linja i midten. */
+.list {
+  position: relative;
+}
+
+.list svg {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.list path {
   fill: none;
-  stroke: #1d4fd7;
-  stroke-width: 1.5;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1600ms cubic-bezier(0.4, 0, 0.2, 1) 250ms forwards;
 }
 
-.dot {
-  stroke: #d3222f;
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
-.puck {
-  transition: transform 900ms var(--ease-pop);
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #48606c;
+  font: inherit;
+  font-size: 19px;
+  cursor: pointer;
 }
 
-.puck ellipse {
-  fill: #0b0d10;
+.row span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 300;
 }
 
-.puck ellipse[data-top] {
-  fill: #2a3039;
+.row span[data-win] {
+  color: var(--slate);
+  font-weight: 750;
 }
 
+.row small {
+  font-size: 13px;
+}
+
+.row:hover,
+.row:hover span,
+.row[aria-pressed="true"],
+.row[aria-pressed="true"] span[data-win] {
+  color: var(--blue);
+}
+
+/* Velg selv. */
 .teams {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
-  margin: 16px 0;
 }
 
 .teams label {
-  display: block;
   min-width: 0;
 }
 
@@ -88,115 +152,119 @@
   text-align: right;
 }
 
-.teams label > span:first-child {
+.teams label span {
   display: block;
   font-size: 13px;
-  color: #55606c;
+  color: #48606c;
 }
 
 .teams select {
   width: 100%;
   height: 44px;
   padding: 0 10px;
-  border: 1px solid #b9c6cf;
-  border-radius: 12px;
+  border: 1px solid #c3d6d1;
+  border-radius: 10px;
   background: #fff;
   color: inherit;
-  font: 700 16px var(--font-body), sans-serif;
+  font: 600 16px var(--font-mona), Arial, sans-serif;
 }
 
-.form {
-  display: inline-flex;
-  gap: 5px;
-  height: 10px;
-  margin-top: 9px;
+.bar {
+  position: relative;
+  height: 2px;
+  margin: 30px 12px 0;
+  background: #c3d6d1;
 }
 
-.form i {
-  width: 10px;
-  height: 10px;
+.bar i {
+  position: absolute;
+  top: -11px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 2px #9aa7b2;
+  background: var(--blue);
+  transition: left 800ms var(--ease-pop);
 }
 
-.form i[data-w] {
-  background: #11151b;
-  box-shadow: none;
-}
-
-.prob {
-  display: flex;
-  height: 48px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #dbe5ec;
-  color: #fff;
-  font: 500 14px var(--font-mono), monospace;
-}
-
-.prob span {
-  display: grid;
-  place-items: center;
-  flex-basis: 0;
-  min-width: 0;
-  background: #1d4fd7;
-  transition: flex-grow 700ms var(--ease-pop);
-}
-
-.prob span:nth-child(2) {
-  background: #7d8894;
-}
-
-.prob span:nth-child(3) {
-  background: #d3222f;
-}
-
-.legend {
+.ends {
   display: flex;
   justify-content: space-between;
-  margin-top: 6px;
-  font-size: 13px;
-  color: #55606c;
+  min-height: 1.4em;
+  margin-top: 20px;
+  font-weight: 600;
 }
 
 .acts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 14px;
 }
 
 .acts button {
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid #b9c6cf;
+  border: 1px solid #c3d6d1;
   border-radius: 999px;
   background: none;
   color: inherit;
+  font: inherit;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .acts button:hover {
-  border-color: #11151b;
+  border-color: var(--blue);
+  color: var(--blue);
 }
 
-.teams select:focus-visible,
-.acts button:focus-visible {
-  outline: 2px solid #1d4fd7;
-  outline-offset: 2px;
+/* Treffsikkerheten, på den mørke flaten Blålinja bruker. */
+.acc {
+  margin: 22px -22px -20px;
+  padding: 20px 22px;
+  background: var(--slate);
+  color: #fff;
+}
+
+.acc b {
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.acc p {
+  margin: 8px 0 0;
+  color: #d5e4e0;
+  font-size: 14px;
 }
 
 .note {
-  margin: 14px 0 0;
+  margin: 18px 0 0;
   font-size: 13px;
-  color: #55606c;
+  color: #48606c;
+}
+
+.acc + .note {
+  margin: 20px -22px -20px;
+  padding: 0 22px 18px;
+  background: var(--slate);
+  color: #b5d1cc;
+}
+
+.nhl button:focus-visible,
+.teams select:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .puck,
-  .prob span {
+  .list path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+
+  .bar i {
     transition: none;
   }
 }

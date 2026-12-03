@@ -143,15 +143,21 @@
   top: 0;
   bottom: 0;
   width: min(420px, 34vw);
-  padding: 108px var(--gutter) 56px 32px;
-  overflow: auto;
   background: var(--ink);
   transform: translateX(105%);
   visibility: hidden;
-  scrollbar-width: none;
   transition:
     transform 550ms var(--ease-pop),
     visibility 550ms;
+}
+
+/* Innholdet scroller under toppmenyen, aldri bak den. */
+.scroll {
+  position: absolute;
+  inset: 88px 0 0;
+  padding: 20px var(--gutter) 56px 32px;
+  overflow: auto;
+  scrollbar-width: none;
 }
 
 .host[data-up] .panel {
@@ -279,13 +285,18 @@
   .panel {
     top: 52%;
     width: 100%;
-    padding: 22px var(--gutter) 40px;
     border-radius: 24px 24px 0 0;
+    overflow: hidden;
     transform: translateY(105%);
   }
 
   .host[data-up="book"] .panel {
     top: 30%;
+  }
+
+  .scroll {
+    inset: 0;
+    padding: 22px var(--gutter) 40px;
   }
 
   .close {
