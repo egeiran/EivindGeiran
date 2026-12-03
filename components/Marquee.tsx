@@ -2,12 +2,17 @@
 
 import type { Copy } from "@/lib/copy";
 import { useInView } from "@/lib/fx";
+import { PROJECTS } from "@/lib/projects";
+import type { Lang } from "@/lib/types";
 import styles from "./Marquee.module.css";
 
 const MARQUEE_SECONDS = 48;
 
-export default function Marquee({ t }: { t: Copy }) {
-  const items = t.roles.concat(["Kort Forklart", "NHL ML", "Sorting Visualizer", "Tilbudsscraper"]);
+export default function Marquee({ t, lang }: { t: Copy; lang: Lang }) {
+  // Kort Forklart er nevnt i rollene.
+  const items = t.roles.concat(
+    PROJECTS.filter((p) => p.id !== "kf").map((p) => p.name[lang])
+  );
   const doubled = items.concat(items);
   const [bandRef, inView] = useInView<HTMLDivElement>("120px");
   return (

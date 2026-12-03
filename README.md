@@ -21,6 +21,10 @@ npm run dev        # http://localhost:3000
   som løses opp av vgpu-loaderen i `next.config.ts`; valider dem med
   `npx vgpu check lib/light/<fil>.wgsl --require-validation`. Uten WebGPU faller heroen
   tilbake til CSS-spotlighten.
+- `lib/desk/` og `components/desk/` — pulten på `/prosjekter`: three.js og cannon-es (lastes
+  bare der), lyd laget i nettleseren, og HTML som legges nøyaktig på flaten til det man løfter.
+  Tekster og spørsmål ligger i `lib/desk/copy.ts`
+- `lib/cube.ts` — Rubiks-matematikken som både prosjektkuben på forsiden og kuben på pulten bruker
 - `data/experiences.json` — **all erfaringsdata**; driver tidslinje, aktivitetskart,
   liste og git blame fra én kilde
 

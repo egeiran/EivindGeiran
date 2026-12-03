@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { COPY } from "@/lib/copy";
 import { deriveExperiences } from "@/lib/derive";
 import { useScrollFrame } from "@/lib/fx";
-import type { Experience, Lang } from "@/lib/types";
+import { useLang } from "@/lib/lang";
+import type { Offer } from "@/lib/offers";
+import type { Experience } from "@/lib/types";
 import Contact from "./Contact";
 import ExperienceSection from "./Experience";
 import FilmRoll from "./FilmRoll";
@@ -13,18 +15,18 @@ import Header from "./Header";
 import Hero from "./Hero";
 import Marquee from "./Marquee";
 import Now from "./Now";
-import Projects from "./Projects";
+import ProjectCube from "./ProjectCube";
 
-export default function Site({ experiences, now }: { experiences: Experience[]; now: number }) {
-  const [lang, setLang] = useState<Lang>("no");
+interface Props {
+  experiences: Experience[];
+  now: number;
+  offers: Offer[];
+}
+
+export default function Site({ experiences, now, offers }: Props) {
+  const [lang, setLang] = useLang();
   const t = COPY[lang];
   const vms = useMemo(() => deriveExperiences(experiences, lang, now), [experiences, lang, now]);
-
-  // Språkbyttet er rent klientside, så <html lang> må oppdateres manuelt —
-  // ellers påstår dokumentet fortsatt bokmål mens innholdet er engelsk.
-  useEffect(() => {
-    document.documentElement.lang = lang === "no" ? "nb" : "en";
-  }, [lang]);
 
   const barRef = useRef<HTMLDivElement | null>(null);
   useScrollFrame(({ scrollY, maxScroll }) => {
@@ -53,9 +55,9 @@ export default function Site({ experiences, now }: { experiences: Experience[]; 
       <Header lang={lang} setLang={setLang} t={t} />
       <main id="top">
         <Hero t={t} />
-        <Marquee t={t} />
+        <Marquee t={t} lang={lang} />
         <Now t={t} lang={lang} now={now} />
-        <Projects t={t} />
+        <ProjectCube t={t} lang={lang} offers={offers} />
         <ExperienceSection t={t} lang={lang} vms={vms} now={now} />
         <FilmRoll t={t} />
         <Contact t={t} />

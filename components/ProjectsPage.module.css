@@ -1,0 +1,135 @@
+.main {
+  padding: 72px var(--gutter);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 320px;
+  gap: 40px;
+  align-items: center;
+  min-height: 132px;
+  padding: 20px 0;
+  border-top: 1px solid rgba(244, 241, 232, 0.1);
+  scroll-margin-top: 90px;
+}
+
+/* Størrelsen er satt så det lengste navnet holder seg på én linje. */
+.name {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: clamp(22px, 2.2vw, 36px);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: var(--tint);
+}
+
+.desc {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(244, 241, 232, 0.72);
+  text-wrap: pretty;
+}
+
+.stack {
+  margin: 8px 0 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 11.5px;
+  color: rgba(244, 241, 232, 0.45);
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.primary,
+.second {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.primary {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.primary:hover {
+  background: var(--lime-hover);
+  color: var(--ink);
+}
+
+.second {
+  border: 1px solid rgba(244, 241, 232, 0.2);
+}
+
+.second:hover {
+  border-color: var(--lime);
+}
+
+.primary:focus-visible,
+.second:focus-visible,
+.back:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 3px;
+}
+
+.back {
+  display: inline-flex;
+  gap: 9px;
+  margin-top: 48px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 1080px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 14px 32px;
+    padding: 26px 0;
+  }
+
+  .name {
+    font-size: clamp(22px, 3.1vw, 32px);
+  }
+
+  .links {
+    grid-column: 2;
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 700px) {
+  .main {
+    padding-top: 40px;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .name {
+    font-size: clamp(18px, 6.2vw, 32px);
+  }
+
+  .links {
+    grid-column: auto;
+    max-width: none;
+  }
+}

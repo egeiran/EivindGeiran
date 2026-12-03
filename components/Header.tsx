@@ -9,9 +9,11 @@ interface Props {
   lang: Lang;
   setLang: (l: Lang) => void;
   t: Copy;
+  /** Stien foran ankerne. «/» når headeren står på en annen side enn forsiden. */
+  base?: string;
 }
 
-export default function Header({ lang, setLang, t }: Props) {
+export default function Header({ lang, setLang, t, base = "" }: Props) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -25,17 +27,17 @@ export default function Header({ lang, setLang, t }: Props) {
   }, []);
 
   const links = [
-    { href: "#na", label: t.navNow },
-    { href: "#prosjekter", label: t.navWork },
-    { href: "#erfaring", label: t.navExp },
-    { href: "#glimt", label: t.navLife },
+    { href: `${base}#na`, label: t.navNow },
+    { href: `${base}#prosjekter`, label: t.navWork },
+    { href: `${base}#erfaring`, label: t.navExp },
+    { href: `${base}#glimt`, label: t.navLife },
   ];
 
   return (
     <header className={styles.header} data-floating={scrolled || open ? "" : undefined}>
       <div className={styles.shell}>
         <div className={styles.bar}>
-          <a href="#top" className={styles.logo} onClick={() => setOpen(false)}>
+          <a href={base || "#top"} className={styles.logo} onClick={() => setOpen(false)}>
             <span className={styles.logoMark}>EG</span>
             <span className={styles.eyebrow}>{t.eyebrow}</span>
           </a>
@@ -59,7 +61,7 @@ export default function Header({ lang, setLang, t }: Props) {
                 </button>
               ))}
             </div>
-            <a href="#kontakt" className={styles.contactPill} onClick={() => setOpen(false)}>
+            <a href={`${base}#kontakt`} className={styles.contactPill} onClick={() => setOpen(false)}>
               {t.navContact}
             </a>
             <button
@@ -95,7 +97,7 @@ export default function Header({ lang, setLang, t }: Props) {
             </a>
           ))}
           <a
-            href="#kontakt"
+            href={`${base}#kontakt`}
             tabIndex={open ? 0 : -1}
             onClick={() => setOpen(false)}
             className={styles.mobileContact}
